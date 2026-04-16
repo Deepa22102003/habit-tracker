@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Habit Tracker</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f4f4;
+    }
+    h1 {
+      color: #333;
+    }
+    input {
+      padding: 10px;
+      width: 200px;
+    }
+    button {
+      padding: 10px;
+      margin: 5px;
+      cursor: pointer;
+    }
+    li {
+      background: white;
+      margin: 10px auto;
+      padding: 10px;
+      width: 250px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Habit Tracker 🚀</h1>
+
+<input id="habitInput" placeholder="Enter habit">
+<button onclick="addHabit()">Add</button>
+
+<ul id="habitList"></ul>
+
+<script>
+const API = "/habit"; // IMPORTANT (no full URL)
+
+async function getHabits() {
+  const res = await fetch(API);
+  const data = await res.json();
+
+  const list = document.getElementById("habitList");
+  list.innerHTML = "";
+
+  data.forEach(habit => {
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+      ${habit.name} 🔥 ${habit.streak}
+      <br>
+      <button onclick="completeHabit('${habit._id}')">✅</button>
+      <button onclick="deleteHabit('${habit._id}')">❌</button>
+    `;
+
+    list.appendChild(li);
+  });
+}
+
+async function addHabit() {
+  const input = document.getElementById("habitInput");
+  const name = input.value.trim();
+
+  if (!name) return alert("Enter habit");
+
+  await fetch(API, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ name })
+  });
+
+  input.value = "";
+  getHabits();
+}
+
+async function deleteHabit(id) {
+  await fetch(`/habit/${id}`, {
+    method: "DELETE"
+  });
+
+  getHabits();
+}
+
+async function completeHabit(id) {
+  await fetch(`/habit/${id}/complete`, {
+    method: "POST"
+  });
+
+  getHabits();
+}
+
+// Load habits on page load
+getHabits();
+</script>
+
+</body>
+</html>

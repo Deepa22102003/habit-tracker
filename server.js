@@ -4,6 +4,9 @@ const mongoose = require('mongoose');
 const app = express();
 app.use(express.json());
 
+// ✅ ADD THIS LINE (frontend connection)
+app.use(express.static('public'));
+
 // ✅ MongoDB Connection
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('✅ MongoDB connected'))
@@ -12,10 +15,12 @@ mongoose.connect(process.env.MONGO_URI)
 // ✅ Import Model
 const Habit = require('./models/Habit');
 
-// ✅ Root route (for testing)
+// ✅ Root route (REMOVE THIS or comment it)
+/*
 app.get('/', (req, res) => {
   res.send('API is working 🚀');
 });
+*/
 
 // ✅ Add Habit
 app.post('/habit', async (req, res) => {
@@ -82,7 +87,7 @@ app.delete('/habit/:id', async (req, res) => {
   }
 });
 
-// ✅ Use Render Port
+// ✅ Port
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
