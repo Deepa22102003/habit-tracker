@@ -3,43 +3,138 @@
 <head>
   <title>Habit Tracker</title>
   <style>
-    body {
-      font-family: Arial;
-      text-align: center;
-      background: #f4f4f4;
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
     }
+
+    body {
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      width: 350px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
     h1 {
+      margin-bottom: 15px;
       color: #333;
     }
+
+    .input-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
     input {
+      flex: 1;
       padding: 10px;
-      width: 200px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
     }
+
     button {
-      padding: 10px;
-      margin: 5px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
       cursor: pointer;
+      font-weight: bold;
     }
+
+    .add-btn {
+      background: #667eea;
+      color: white;
+    }
+
+    .add-btn:hover {
+      background: #5a67d8;
+    }
+
+    ul {
+      list-style: none;
+      margin-top: 10px;
+    }
+
     li {
-      background: white;
-      margin: 10px auto;
-      padding: 10px;
-      width: 250px;
-      border-radius: 5px;
+      background: #f9f9f9;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.3s;
     }
+
+    li:hover {
+      transform: scale(1.02);
+      background: #eef1ff;
+    }
+
+    .habit-name {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .streak {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .actions button {
+      margin-left: 5px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .complete {
+      background: #48bb78;
+      color: white;
+    }
+
+    .delete {
+      background: #e53e3e;
+      color: white;
+    }
+
+    .complete:hover {
+      background: #38a169;
+    }
+
+    .delete:hover {
+      background: #c53030;
+    }
+
   </style>
 </head>
 <body>
 
-<h1>Habit Tracker 🚀</h1>
+<div class="container">
+  <h1>✨ Habit Tracker</h1>
 
-<input id="habitInput" placeholder="Enter habit">
-<button onclick="addHabit()">Add</button>
+  <div class="input-box">
+    <input id="habitInput" placeholder="Enter habit">
+    <button class="add-btn" onclick="addHabit()">Add</button>
+  </div>
 
-<ul id="habitList"></ul>
+  <ul id="habitList"></ul>
+</div>
 
 <script>
-const API = "/habit"; // IMPORTANT (no full URL)
+const API = "/habit";
 
 async function getHabits() {
   const res = await fetch(API);
@@ -52,10 +147,15 @@ async function getHabits() {
     const li = document.createElement("li");
 
     li.innerHTML = `
-      ${habit.name} 🔥 ${habit.streak}
-      <br>
-      <button onclick="completeHabit('${habit._id}')">✅</button>
-      <button onclick="deleteHabit('${habit._id}')">❌</button>
+      <div>
+        <div class="habit-name">${habit.name}</div>
+        <div class="streak">🔥 Streak: ${habit.streak}</div>
+      </div>
+
+      <div class="actions">
+        <button class="complete" onclick="completeHabit('${habit._id}')">✔</button>
+        <button class="delete" onclick="deleteHabit('${habit._id}')">✖</button>
+      </div>
     `;
 
     list.appendChild(li);
@@ -81,22 +181,15 @@ async function addHabit() {
 }
 
 async function deleteHabit(id) {
-  await fetch(`/habit/${id}`, {
-    method: "DELETE"
-  });
-
+  await fetch(`/habit/${id}`, { method: "DELETE" });
   getHabits();
 }
 
 async function completeHabit(id) {
-  await fetch(`/habit/${id}/complete`, {
-    method: "POST"
-  });
-
+  await fetch(`/habit/${id}/complete`, { method: "POST" });
   getHabits();
 }
 
-// Load habits on page load
 getHabits();
 </script>
 
